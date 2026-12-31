@@ -278,6 +278,84 @@ tape('sankeyLink() flow from reverse to reverse node', test => {
   test.end()
 })
 
+tape('sankeyLink() horizontal link between forward nodes', test => {
+  // Links with no vertical separation stay straight, whatever the
+  // horizontal order of their endpoints.
+  const link = {
+    points: [
+      { x: 20, y: 0, d: 'r' },
+      { x: 0, y: 0, d: 'r' }
+    ],
+    dy: 10
+  }
+
+  // Arc: A rx ry theta large-arc-flag direction-flag x y
+  compareSVGPath(test, sankeyLink()(link),
+    'M0,-5 ' +
+                 'A0 0 0 0 0 0,-5 ' +
+                 'L20,-5 ' +
+                 'A0 0 0 0 0 20,-5 ' +
+                 'L20,5 ' +
+                 'A0 0 0 0 0 20,5 ' +
+                 'L0,5 ' +
+                 'A0 0 0 0 0 0,5 ' +
+                 'Z')
+  test.end()
+})
+
+tape('sankeyLink() flow between forward nodes in the same rank', test => {
+  // Two nodes with the same x coordinate: the source's right-hand side is
+  // at x=2 and the target's left-hand side at x=0. The link should leave
+  // the source to the right and approach the target from the left.
+  const link = {
+    points: [
+      { x: 2, y: 0, d: 'r' },
+      { x: 0, y: 50, d: 'r' }
+    ],
+    dy: 10
+  }
+
+  // Arc: A rx ry theta large-arc-flag direction-flag x y
+  compareSVGPath(test, sankeyLink()(link),
+    'M2,-5 ' +
+                 'A10 10 1.873 0 1 11.546,7.977 ' +
+                 'L0,45 ' +
+                 'A0 0 1.873 0 0 0,45 ' +
+                 'L0,55 ' +
+                 'A10 10 1.873 0 1 -9.546,42.023 ' +
+                 'L2,5 ' +
+                 'A0 0 1.873 0 0 2,5 ' +
+                 'Z')
+  test.end()
+})
+
+tape('sankeyLink() flow between reverse nodes in the same rank', test => {
+  // Two reverse nodes with the same x coordinate: the source's left-hand
+  // side is at x=0 and the target's right-hand side at x=2. The link
+  // should leave the source to the left and approach the target from the
+  // right.
+  const link = {
+    points: [
+      { x: 0, y: 0, d: 'l' },
+      { x: 2, y: 50, d: 'l' }
+    ],
+    dy: 10
+  }
+
+  // Arc: A rx ry theta large-arc-flag direction-flag x y
+  compareSVGPath(test, sankeyLink()(link),
+    'M2,45 ' +
+                 'A0 0 1.873 0 0 2,45 ' +
+                 'L-9.546,7.977 ' +
+                 'A10 10 1.873 0 1 0,-5 ' +
+                 'L0,5 ' +
+                 'A0 0 1.873 0 0 0,5 ' +
+                 'L11.546,42.023 ' +
+                 'A10 10 1.873 0 1 2,55 ' +
+                 'Z')
+  test.end()
+})
+
 // tape('sankeyLink() flow from forward to offstage node', test => {
 //   let segment = {
 //     x0: 0,

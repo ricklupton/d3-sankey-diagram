@@ -548,6 +548,9 @@ MIT licence.
 
 ### Unreleased
 
+- Fix the direction of links between nodes in the same rank: they now leave
+  and enter on the correct side of each node (#13).
+
 ### v0.9.5
 
 - Add optional scale bar: [diagram.scaleBar](#scaleBar) and
