@@ -67,7 +67,14 @@ export default function sankeyLink () {
     let y0 = d.y0
     let y1 = d.y1
 
-    if (x1 < x0) {
+    // Draw 'rr' links from source to target and 'll' links from target to
+    // source, so that the arcs bulge outwards from each node. Links
+    // between nodes in the same rank run backwards between their ports,
+    // and keeping this order (rather than always left to right) leaves
+    // and enters them on the correct side. Links with no vertical
+    // separation are drawn straight, so for those keep the horizontal
+    // order as it is.
+    if (y0 === y1 ? x1 < x0 : (dir === 'll' || (dir !== 'rr' && x1 < x0))) {
       [x0, x1] = [x1, x0];
       [y0, y1] = [y1, y0]
     }
@@ -76,7 +83,7 @@ export default function sankeyLink () {
     const fx = 1 // dir === 'll' ? -1 : 1;
 
     const Rlim = radiusBounds(d)
-    const defaultRadius = Math.max(Rlim[0], Math.min(Rlim[1], (x1 - x0) / 3))
+    const defaultRadius = Math.max(Rlim[0], Math.min(Rlim[1], Math.abs(x1 - x0) / 3))
 
     let r0 = Math.max(Rlim[0], Math.min(Rlim[1], (d.r0 || defaultRadius)))
     let r1 = Math.max(Rlim[0], Math.min(Rlim[1], (d.r1 || defaultRadius)))
