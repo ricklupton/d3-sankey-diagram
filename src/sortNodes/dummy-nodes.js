@@ -50,13 +50,33 @@ export function removeDummyNodes (G) {
     })
     let r1s = dummyEdges.map(dummyEdge => dummyEdge.r1)
 
+    // A chain that turns around at its first dummy leaves the real source
+    // node at that node's port. Record the point at the same x so the
+    // turning link is symmetric, rather than at the dummy's centre (which
+    // offsets it by half the node width).
+    const source = G.node(G.predecessors(v)[0])
+    const firstTurn = Boolean(source.backwards) !== Boolean(node.backwards)
+    const firstX = dummyEdges[0].x0
+    let first = true
+
     // Walk through chain
     let w
     while (node.dummy) {
       dummyEdges = G.outEdges(v).map(e => G.edge(e))
+      w = G.successors(v)[0]
+      const target = G.node(w)
+      // Likewise, a turn into the real target at the last dummy ends at
+      // the target's incoming port.
+      const lastTurn = !target.dummy && Boolean(target.backwards) !== Boolean(node.backwards)
       dummyEdges.forEach((dummyEdge, i) => {
+        let x = (node.x0 + node.x1) / 2
+        if (first && firstTurn) {
+          x = firstX
+        } else if (lastTurn) {
+          x = dummyEdge.x1
+        }
         dummyEdge.origLabel.points.push({
-          x: (node.x0 + node.x1) / 2,
+          x,
           y: dummyEdge.y0,
           d: dummyEdge.d0,
           ro: dummyEdge.r0,
@@ -66,7 +86,7 @@ export function removeDummyNodes (G) {
       r1s = dummyEdges.map(dummyEdge => dummyEdge.r1)
 
       // move on
-      w = G.successors(v)[0]
+      first = false
       G.removeNode(v)
       node = G.node(v = w)
     }
